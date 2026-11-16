@@ -264,6 +264,7 @@ class EM_EDX:
             H = np.mean(np.mean(hsi_noisy,axis=0),axis=0).reshape(b,-1)
             W = G@np.transpose(H)
             W = np.sqrt(W)    
+            W[W == 0] = 1    # avoids errors of empty regions
             hsi_noisy = np.divide(hsi_noisy,W.reshape((h,w,b)))
 
         hsi_clean =  eng.denoiseNGMeet(hsi_noisy, 'Sigma', sigma, 'SpectralSubspace', 10, 'NumIterations', 2, nargout=1)
