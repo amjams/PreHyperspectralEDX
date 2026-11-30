@@ -242,7 +242,7 @@ class EM_EDX:
         -----------
         sigma: noise standard deviation
         nEM: spectral subspace, i.e. number of 'endmembers'
-        when this is isn't high enough, you get baf spectral fidelity
+        when this is isn't high enough, you get bad spectral fidelity
         nIter: number of iterations in NGMeet (2 seems enough)
         """
 
@@ -282,6 +282,65 @@ class EM_EDX:
         self.EDX = hsi_clean
 
         return self
+
+    def FastHyMix_matlab(self, k_subspace=10, poisson_scaling=True,
+                         fasthymix_path=None, return_extra=False):
+        """
+        Apply the FastHyMix algorithm on an HSI (needs MATLAB).
+        FastHyMix (Zhuang & Ng, IEEE TNNLS 2021) 
+        Written initially by claude based on NGMeet_matlab in this file
+
+        Parameters:
+        -----------
+        k_subspace: spectral subspace dimension. Equivalent to nEM in NGMeet
+        poisson_scaling: variance stabilization 
+        fasthymix_path: path to the HSI-MixedNoiseRemoval-FastHyMix repo
+        return_extra: if True, also return the sparse-noise mask M (h,w,b) and the
+            per-band Gaussian noise std estimated by FastHyMix
+        """
+
+        # Start matlab engine and set path (scripts/ and BM3D/ are both needed)
+        if fasthymix_path is None:
+            fasthymix_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                          'HSI-MixedNoiseRemoval-FastHyMix')
+        eng = matlab.engine.start_matlab()
+        eng.pyenv('Version', sys.executable, nargout=0) 
+        eng.addpath(eng.genpath(fasthymix_path), nargout=0)
+
+        # Set dataset to be denoised
+        hsi_noisy = np.ascontiguousarray(self.EDX, dtype=np.float64)
+        hsi_noisy, mn, mx = MinMax(hsi_noisy, return_extra=True)
+        h, w, b = self.EDX_dim
+
+        # Optional variance stabilization (same as NGMeet_matlab)
+        if poisson_scaling:
+            G = np.mean(hsi_noisy, axis=2).reshape(h*w, 1)
+            H = np.mean(np.mean(hsi_noisy, axis=0), axis=0).reshape(b, -1)
+            W = np.sqrt(G @ np.transpose(H))
+            W[W == 0] = 1    # avoids errors of empty regions
+            hsi_noisy = np.divide(hsi_noisy, W.reshape((h, w, b)))
+
+        # FastHyMix returns [denoised, mask, noise_std_per_band]
+        hsi_clean, M, noise_std = eng.FastHyMix(hsi_noisy, float(k_subspace), nargout=3)
+        eng.quit()
+        hsi_clean = np.asarray(hsi_clean)
+        M = np.asarray(M)
+        noise_std = np.asarray(noise_std).ravel()
+
+        # Optional undo variance scaling
+        if poisson_scaling:
+            hsi_clean = np.multiply(hsi_clean, W.reshape((h, w, b)))
+
+        # undo minmax
+        hsi_clean = MinMaxInverse(hsi_clean, mn, mx)
+
+        # output
+        self.EDX = hsi_clean
+
+        if return_extra:
+            return self, M, noise_std
+        return self
+
         
         
 
