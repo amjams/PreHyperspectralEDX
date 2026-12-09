@@ -468,6 +468,47 @@ def sam_perpixel(hsi_1, hsi_2):
     return sam_all
 
 
+def overlap_corr(tile_idx, xy_dim=1024, rows=5, cols=4, overlap_ratio=0.12):
+    """
+    Mask for pixels to ignore (double exposed) from raster tiled 
+    acquisitions. Left to right, up to down. 
+    
+    Parameters:
+    tile_idx: The index of the tile starting from 
+    xy_dim: The height and width  Extend later to non-square tiles)
+    rows: number of rows in the tileset
+    columns: number of columns in the tileset
+
+    Returns:
+    --------
+    A 2D mask over the unwanted area in the size of the tile
+    """
+    x = np.arange(rows*cols).reshape(rows,cols)
+    loc = np.where(x==tile_idx)
+    i = loc[0]; j=loc[1]
+    
+    #initialize crop to false
+    left_crop = False
+    top_crop = False
+    
+    # conditions
+    if i == 0 and j > 0:
+        left_crop = True
+    elif j == 0 and i > 0:
+        top_crop = True
+    elif i>0 and j>0:
+        top_crop = True
+        left_crop = True
+    
+    # make a mask
+    mask = np.zeros((xy_dim,xy_dim),dtype='bool')  
+    if top_crop:
+        mask[:round(xy_dim*overlap_ratio),:] = True
+    if left_crop:
+        mask[:,:round(xy_dim*overlap_ratio)] = True
+    
+    return mask
+
 
 
 def make_dark_presentation(
