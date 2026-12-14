@@ -49,6 +49,7 @@ class EM_EDX:
         self.metadata = metadata if metadata else {}
         self.processing_history = []
 
+
     @property
     def haadf_dim(self):
         return self.haadf.shape
@@ -61,6 +62,14 @@ class EM_EDX:
     def EDX_2D(self):
         h,w,b = self.EDX_dim
         return self.EDX.reshape((h*w,b))
+
+    @property
+    def EDX_means(self):
+        return self.EDX.mean(axis=(0, 1))
+
+    @property
+    def EDX_stds(self):
+        return self.EDX.std(axis=(0, 1))
 
     def log_step(self, operation, parameters=None, notes=None):
         """Log a preprocessing step."""
@@ -224,6 +233,26 @@ class EM_EDX:
         else:
             self.EDX = MinMax(self.EDX)    
         return self
+
+
+
+    def zscoreEDX(self):
+        """z-score each energy channel; freezes the statistics used, for the inverse."""
+        self.zscore_means = self.EDX_means          # frozen snapshot (new arrays)
+        self.zscore_stds = self.EDX_stds
+        safe_stds = np.where(self.zscore_stds == 0, 1, self.zscore_stds)  # empty channels
+        self.EDX = (self.EDX - self.zscore_means) / safe_stds
+        return self
+
+    def zscoreEDX_inverse(self):
+        """Undo zscoreEDX using the statistics frozen when it ran."""
+        if getattr(self, "zscore_means", None) is None:
+            raise RuntimeError("zscoreEDX has not been applied; nothing to invert.")
+        safe_stds = np.where(self.zscore_stds == 0, 1, self.zscore_stds)
+        self.EDX = self.EDX * safe_stds + self.zscore_means
+        self.zscore_means = self.zscore_stds = None   # prevents a double inverse
+        return self
+
 
     def FalseColor(self,bands=[4,25,28]):
         ## return a false color of three selected bands
