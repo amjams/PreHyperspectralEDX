@@ -1,9 +1,9 @@
 # Creating and tested the EM-EDX class: creating an object class from the EDX and HAADF data that's in the EMD file. 
 
 import sys, os
-from utils import *
-from utils_sofima import *
-from EDX import *
+from emedx.utils import *
+from emedx.utils_sofima import *
+from emedx.EDX import *
 import numpy as np
 import hyperspy.api as hs
 import os

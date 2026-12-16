@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=64", "setuptools-scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "emedx"
+dynamic = ["version"]          # taken from git tags by setuptools-scm
+description = "Preprocessing and analysis of EM-EDX hyperspectral data"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Ahmad Alsahaf" }]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "pandas",
+    "scikit-learn",
+    "scikit-image",
+    "opencv-python",
+    "hyperspy[all]",
+    "tifffile",
+]
+
+[project.optional-dependencies]
+align = [
+    "jax",
+    "tensorstore",
+    "connectomics",
+    "sofima @ git+https://github.com/google-research/sofima",
+    "tqdm",
+]
+denoise = [
+    "torch",
+    "torchvision",
+    "torchmetrics",
+    "tensorstore",
+]
+analysis = [
+    "pacmap",
+    "parampacmap",
+    "phate",
+    "pysptools",
+    "distinctipy",
+    "seaborn",
+    "humanfriendly",
+    "transformers",
+    "sparse",
+]
+notebooks = [
+    "ipywidgets",
+    "ipympl",
+    "nodejs-bin",
+]
+all = ["emedx[align,denoise,analysis,notebooks]"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools_scm]
+fallback_version = "0.0.0"

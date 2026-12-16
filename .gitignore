@@ -29,6 +29,7 @@ WIP
 .ipynb_checkpoints
 .virtual_documents
 __pycache__
+HSI-MixedNoiseRemoval-FastHyMix
 
 # Data 
 data/*.emd
@@ -40,3 +41,7 @@ data/RamanMarko
 # Results
 demos/tmp
 demos/results
+# Packaging
+*.egg-info/
+build/
+dist/

@@ -1,10 +1,9 @@
 
 import sys, os
-sys.path.append(os.path.abspath(os.path.join(os.getcwd(), '..')))
 import numpy as np
-from EDX import *
-from utils import *
-from utils_sofima import *
+from emedx.EDX import *
+from emedx.utils import *
+from emedx.utils_sofima import *
 import hyperspy.api as hs
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches

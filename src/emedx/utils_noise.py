@@ -1,7 +1,6 @@
 import sys, os
-sys.path.append(os.path.abspath(os.path.join(os.getcwd(), '..')))
-from EDX import *
-from utils import *
+from .EDX import *
+from .utils import *
 import torch
 from torch.utils.data import Dataset
 import tensorstore as ts

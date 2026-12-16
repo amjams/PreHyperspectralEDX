@@ -1,0 +1,22 @@
+{
+    // demos/tmp holds millions of chunk files; scanning them crashes Pylance (heap OOM)
+    "python.analysis.exclude": [
+        "**/node_modules",
+        "**/__pycache__",
+        "**/.*",
+        "demos/tmp",
+        "demos/results",
+        "data"
+    ],
+    "files.watcherExclude": {
+        "**/demos/tmp/**": true,
+        "**/demos/results/**": true,
+        "**/data/**": true
+    },
+    "search.exclude": {
+        "demos/tmp": true,
+        "demos/results": true,
+        "data": true
+    },
+    "python.defaultInterpreterPath": "/Users/aj/Desktop/work/virtualenvs/EDX2026/bin/python"
+}

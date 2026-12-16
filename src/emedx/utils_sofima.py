@@ -8,8 +8,7 @@ https://colab.research.google.com/github/google-research/sofima/blob/main/notebo
 """
 
 import sys, os
-sys.path.append(os.path.abspath(os.path.join(os.getcwd(), '..')))
-from utils import *
+from .utils import *
 os.environ["JAX_PLATFORM_NAME"] = "cpu"  # change this to your convenience
 
 import jax

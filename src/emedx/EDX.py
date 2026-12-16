@@ -19,10 +19,9 @@ import math
 import hyperspy.api as hs
 import copy
 import pandas as pd
-from utils import *
-#from utils_sofima import *
-import utils_sofima
-import tensorstore as ts
+from .utils import *
+# utils_sofima (jax/sofima) and tensorstore are imported lazily in sofima_align,
+# so the core class works without the [align] extras installed.
 import pathlib
 import gc
 import tracemalloc
@@ -30,7 +29,7 @@ import tracemalloc
 
 try:      # for Habrok, where matlab hasn't been set up yet
     import matlab.engine
-except:
+except ImportError:
     print('Matlab engine not loaded. Cannot run NGMeet denoising')
 
 
@@ -275,10 +274,8 @@ class EM_EDX:
         nIter: number of iterations in NGMeet (2 seems enough)
         """
 
-        # Start matlab engine and set path
+        # Start matlab engine (denoiseNGMeet comes from the Hyperspectral Imaging Library add-on)
         eng = matlab.engine.start_matlab()
-        matlab_path = eng.genpath('../matlab/')   # add path recursively
-        eng.addpath(matlab_path, nargout=0)
 
         # Set dataset to be denoised
         hsi_noisy = np.ascontiguousarray(self.EDX)
@@ -296,7 +293,7 @@ class EM_EDX:
             W[W == 0] = 1    # avoids errors of empty regions
             hsi_noisy = np.divide(hsi_noisy,W.reshape((h,w,b)))
 
-        hsi_clean =  eng.denoiseNGMeet(hsi_noisy, 'Sigma', sigma, 'SpectralSubspace', 10, 'NumIterations', 2, nargout=1)
+        hsi_clean =  eng.denoiseNGMeet(hsi_noisy, 'Sigma', sigma, 'SpectralSubspace', nEM, 'NumIterations', nIter, nargout=1)
         hsi_clean =  np.asarray(hsi_clean)
 
 
@@ -330,8 +327,9 @@ class EM_EDX:
 
         # Start matlab engine and set path (scripts/ and BM3D/ are both needed)
         if fasthymix_path is None:
+            # default: repo root (works with an editable install; src/emedx/ -> ../..)
             fasthymix_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                          'HSI-MixedNoiseRemoval-FastHyMix')
+                                          '..', '..', 'HSI-MixedNoiseRemoval-FastHyMix')
         eng = matlab.engine.start_matlab()
         eng.pyenv('Version', sys.executable, nargout=0) 
         eng.addpath(eng.genpath(fasthymix_path), nargout=0)
@@ -391,6 +389,8 @@ class EM_EDX:
     
         Returns: the sum of the aligned HSIs
         """
+        import tensorstore as ts
+        from . import utils_sofima
     
         # load the stack
         store = ts.open({
