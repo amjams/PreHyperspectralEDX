@@ -38,7 +38,6 @@ denoise = [
 ]
 analysis = [
     "pacmap",
-    "parampacmap",
     "phate",
     "pysptools",
     "distinctipy",
