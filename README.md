@@ -14,14 +14,14 @@ The code is installable as the `emedx` package (`src/emedx/`). The core install 
 | `notebooks` | ipywidgets, ipympl | interactive notebooks |
 | `all` | everything above | |
 
-**Developing (editable install, edits are live):**
+**Developing (editable install, if you want to change the class and play around with new functions):**
 ```bash
 git clone https://github.com/amjams/PreHyperspectralEDX.git
 cd PreHyperspectralEDX
 pip install -e ".[all]"
 ```
 
-**Using it elsewhere (pin a tagged version for reproducibility):**
+**Just to install and use:**
 ```bash
 pip install "emedx[all] @ git+https://github.com/amjams/PreHyperspectralEDX.git@v0.1.0"
 # or the latest main:
