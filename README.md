@@ -1,6 +1,6 @@
 # PreHyperspectralEDX
 
-This repository contains the class that handles EM/EDX data. It should take you from the EDX/HAADF data stored in the Velox .emd file all through the preprocessing steps, including alignment with Sofima and denoising with NGMeet, which needs Matlab.
+This repository contains the class that handles EM/EDX data. It should take you from the EDX/HAADF data stored in the Velox .emd file all through the preprocessing steps, including alignment with [sofima](https://github.com/google-research/sofima) and denoising with NGMeet, which needs Matlab. The scripts in demos show how this class function, step-by-step.
 
 ## Installation
 
