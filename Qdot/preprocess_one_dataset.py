@@ -23,9 +23,12 @@ from itertools import repeat
 import random
 import logging
 
+"""
+There are a lot of intermediate pickle saves; you don't need all of them probably. The crucial one is saving after alignment, which takes the longest (and longer the more frames you align).
+"""
 
 # Directory containing EMD files 
-emd_dir = "/Volumes/Microscopy4/PreHyperspectralEDX/data/EMD/"
+emd_dir = "/Volumes/Microscopy4/PreHyperspectralEDX/data/EMD/"    # This contains a single .emd, in my case, the 100-frame pancreas dataset.
 
 # Paths to the EMD files
 #print(os.listdir(emd_dir))
